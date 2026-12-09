@@ -60,11 +60,6 @@ async function monthMoods(y, m) {
   return out;
 }
 
-function dayMeta(date) {
-  const m = Moon.info(date);
-  return { moon: m, hint: Content.hints[Math.min(30, m.lunarDay)] || Content.hints[1] };
-}
-
 // Пожелание зависит от состояния и сдвигается каждый день, так подряд оно не повторяется.
 const wishFor = (mood, date) => {
   const list = Content.wishes[mood];
@@ -85,21 +80,17 @@ const moonIcon = (phase, size) => {
 async function viewDay(iso) {
   const date = parseDate(iso);
   const isToday = iso === todayIso();
-  const meta = dayMeta(date);
   const data = await loadDay(iso);
+  // Сколько дней человек идёт к цели: по самой давней из текущих целей, и сколько шагов сделано всего.
+  const live = isToday ? (await loadGoals()).g.filter((g) => ['active', 'reflect', 'reviewed'].includes(g.st)) : [];
+  const days = live.reduce((mx, g) => Math.max(mx, (g.w - 1) * 7 + Math.min(7, Math.max(0, g.st === 'active' ? dayOf(g) + 1 : 7))), 0);
+  const steps = live.reduce((n, g) => n + doneCount(g.m) + (g.x || []).reduce((k, w) => k + doneCount(w.m), 0), 0);
+  const path = days ? `🌿 Вы идёте к ${live.length > 1 ? 'целям' : 'цели'} ${days}-й день · сделано шагов: ${steps}` : '';
   const wd = date.getDay();
-  const ritual = Content.rituals[meta.moon.phase];
 
   const moods = Content.moods.map((label, i) =>
     `<button type="button" class="mood m${i} ${data.mood === i ? 'on' : ''}" data-mood="${i}"><i></i>${label}</button>`).join('');
 
-  const ritualBlock = ritual ? `
-    <section class="plaque ${meta.moon.phase}">
-      <b>${ritual.title}${meta.moon.eventTime ? ' · ' + timeStr(meta.moon.eventTime) : ''}</b>
-      <ol class="steps">${ritual.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-      <label for="f-moon">${ritual.field}</label>
-      <input id="f-moon" data-field="moon" type="text" placeholder="${ritual.placeholder}" value="${esc(data.moon)}">
-    </section>` : '';
   const satBlock = wd === 6 ? `
     <section class="plaque sat">
       <span class="eyebrow">${Content.insight.title}</span>
@@ -115,15 +106,16 @@ async function viewDay(iso) {
   return `
     <header class="cover">
       <div class="cover-title">${isToday ? 'БлагоЛуна' : Content.weekdays[wd]}</div>
-      ${moonIcon(meta.moon.phase, 44)}
     </header>
     <main class="page" data-day="${iso}">
       <section class="today-card">
         <span class="day-date">${isToday ? 'Сегодня, ' : ''}${date.getDate()} ${Content.monthsGen[date.getMonth()]}</span>
-        <span class="day-sub">${Content.weekdays[wd]} · ${meta.moon.lunarDay}-й лунный день · ${Moon.PHASE_NAMES[meta.moon.phase]}</span>
-        <span class="today-hint">${esc(meta.hint)}</span>
+        <span class="day-sub">${Content.weekdays[wd]}</span>
+        ${isToday && path ? `<span class="today-hint">${path}</span>` : ''}
       </section>
-      ${isToday ? `<a class="channel" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">🌿 Цель маленькими шагами: шаг каждый день <span>›</span></a>` : ''}
+      ${isToday ? (live.length
+        ? `<a class="channel" href="#/goals">🎯 ${live.length > 1 ? 'Мои цели' : 'Моя цель'} и шаги <span>›</span></a>`
+        : `<a class="channel" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">🌿 Цель маленькими шагами: шаг каждый день <span>›</span></a>`) : ''}
       <section>
         <span class="eyebrow">${isToday ? 'Как ты сегодня?' : 'Как ты была в этот день?'}</span>
         <div class="moods">${moods}</div>
@@ -133,7 +125,7 @@ async function viewDay(iso) {
         <label class="eyebrow" for="f-text">Мой день одной строкой · по желанию</label>
         <input id="f-text" data-field="text" type="text" placeholder="Сегодня я…" value="${esc(data.text)}">
       </section>
-      ${ritualBlock}${satBlock}${sunBlock}
+      ${satBlock}${sunBlock}
       <p class="privacy" id="saved">🔒 ${PRIVACY}</p>
     </main>`;
 }
@@ -152,15 +144,11 @@ async function viewCalendar(ym) {
   for (let i = 0; i < offset; i++) cells += '<span class="cell empty"></span>';
   for (let d = 1; d <= daysIn; d++) {
     const date = new Date(y, m - 1, d, 12);
-    const info = Moon.info(date);
     const iso = isoDate(date);
     const mood = moods[iso];
-    const cls = ['cell', info.phase === 'new' ? 'is-new' : '', info.phase === 'full' ? 'is-full' : '', mood !== undefined ? 'mood-' + mood : '', iso === today ? 'is-today' : ''].join(' ');
-    const mark = info.phase === 'new' || info.phase === 'full' ? moonIcon(info.phase, 14) : `<small>${info.lunarDay}</small>`;
-    cells += `<a class="${cls}" href="#/day/${iso}"><b>${d}</b>${mark}</a>`;
+    const cls = ['cell', mood !== undefined ? 'mood-' + mood : '', iso === today ? 'is-today' : ''].join(' ');
+    cells += `<a class="${cls}" href="#/day/${iso}"><b>${d}</b></a>`;
   }
-  const events = Moon.events(y).filter((e) => e.date.getFullYear() === y && e.date.getMonth() === m - 1);
-  const evList = events.map((e) => `<li>${moonIcon(e.type, 16)} ${e.type === 'new' ? 'Новолуние' : 'Полнолуние'} · ${e.date.getDate()} ${Content.monthsGen[m - 1]}, ${timeStr(e.date)}</li>`).join('');
   return `
     <header class="cover small"><div class="cover-title">${Content.months[m - 1]}</div></header>
     <main class="page">
@@ -172,8 +160,7 @@ async function viewCalendar(ym) {
       <div class="weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
       <div class="calendar">${cells}</div>
       <div class="legend">${Content.moods.map((l, i) => `<span><i class="mood-${i}"></i>${l}</span>`).join('')}</div>
-      <ul class="events">${evList}</ul>
-      <p class="muted small">Клетка окрашивается, когда ты отмечаешь состояние. Маленькая цифра это лунный день. Время по твоему часовому поясу.</p>
+      <p class="muted small">Клетка окрашивается, когда вы отмечаете состояние. Нажмите на день, чтобы открыть его запись.</p>
     </main>`;
 }
 
