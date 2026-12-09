@@ -298,7 +298,7 @@ const BOT_PROGRAM_URL = 'https://t.me/blagoluna_bot?start=program';
 const programCards = () => `
   <div class="programs">
     ${Object.values(Programs).map((p) => `<div class="program"><span>${p.emoji}</span><div><b>${p.title}</b><small>${p.promise}</small></div></div>`).join('')}
-    <div class="program own"><span>✍️</span><div><b>Свой запрос</b><small>личный помощник подберёт задания под тебя · 3 дня бесплатно</small></div></div>
+    <div class="program own"><span>✍️</span><div><b>Свой запрос</b><small>личный помощник подберёт задания под тебя · первая неделя бесплатно</small></div></div>
   </div>
   <a class="more" href="${BOT_PROGRAM_URL}" data-external target="_blank" rel="noopener">Выбрать программу в боте ›</a>`;
 
