@@ -34,7 +34,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const timeStr = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const haptic = () => { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); };
 const todayIso = () => isoDate(new Date());
-const PRIVACY = tg ? 'Записи видишь только ты. Они хранятся в твоём Telegram.' : 'Записи видишь только ты. Они хранятся на этом устройстве.';
+const PRIVACY = tg ? 'Записи видите только вы. Они хранятся в вашем Telegram.' : 'Записи видите только вы. Они хранятся на этом устройстве.';
 
 const parse = (raw, fallback) => { try { return Object.assign(fallback, JSON.parse(raw || '{}')); } catch (e) { return fallback; } };
 
@@ -259,8 +259,8 @@ async function viewYear() {
     <main class="page" data-year="${y}">
       ${isDecember ? letterBlock : ''}
       <section>
-        <label class="eyebrow" for="f-sankalpa">Санкальпа · намерение года</label>
-        <input id="f-sankalpa" data-field="sankalpa" type="text" placeholder="Я живу бережно и в своём ритме…" value="${esc(year.sankalpa)}">
+        <label class="eyebrow" for="f-sankalpa">Мечта этого года</label>
+        <input id="f-sankalpa" data-field="sankalpa" type="text" placeholder="Я мечтаю…" value="${esc(year.sankalpa)}">
       </section>
 
       <section>
@@ -284,12 +284,12 @@ async function viewYear() {
     </main>`;
 }
 
-// Знакомство при первом открытии: три экрана, на последнем санкальпа.
+// Знакомство при первом открытии: четыре экрана, на последнем мечта года.
 const ONBOARDING = [
-  { title: 'Привет, это БлагоЛуна', text: 'Лунный дневник твоего состояния. Каждый день лунный день и тёплая подсказка, а ты живёшь в своём ритме.', art: 'full' },
-  { title: 'Десять секунд в день', text: 'Отметь, как ты сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится твоя мозаика года.', art: 'waxing' },
-  { title: 'Цель маленькими шагами', text: 'Личный помощник в боте поможет сформулировать цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'waning', coach: true },
-  { title: 'Твоя санкальпа', text: 'Санкальпа это намерение на год. Одна фраза в настоящем времени, к которой хочется возвращаться.', art: 'new', field: true }
+  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. БлагоЛуна помогает делать эти шаги каждый день, бережно к себе.', art: 'full' },
+  { title: 'Десять секунд в день', text: 'Отмечайте, как вы сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится ваша мозаика года.', art: 'waxing' },
+  { title: 'От мечты к цели', text: 'Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'waning', coach: true },
+  { title: 'Ваша мечта на этот год', text: 'Запишите её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'new', field: true }
 ];
 
 // Цель ставят в боте: помощник присылает шаг каждый день.
@@ -304,7 +304,7 @@ function viewOnboarding(step) {
       <h1>${s.title}</h1>
       <p>${s.text}</p>
       ${s.coach ? `<a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель в боте ›</a>` : ''}
-      ${s.field ? `<input id="ob-sankalpa" type="text" placeholder="Я живу бережно и в своём ритме…">
+      ${s.field ? `<input id="ob-sankalpa" type="text" placeholder="Я мечтаю…">
         <p class="privacy">🔒 ${PRIVACY}</p>` : ''}
       <div class="ob-dots">${dots}</div>
       <button type="button" class="btn ob-next" data-step="${step}">${s.field ? 'Начать' : 'Дальше'}</button>
