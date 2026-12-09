@@ -542,7 +542,12 @@ async function route() {
 
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-external]');
-  if (a && tg) { e.preventDefault(); tg.openTelegramLink(a.href); }
+  if (a && tg) {
+    e.preventDefault();
+    tg.openTelegramLink(a.href);
+    // Ссылка на нашего же бота: Telegram отправит команду в чат, а приложение закрываем, чтобы человек сразу оказался в чате.
+    if (a.href.startsWith('https://t.me/blagoluna_bot')) setTimeout(() => tg.close(), 300);
+  }
 });
 
 if (tg) {
