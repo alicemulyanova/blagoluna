@@ -36,7 +36,7 @@ h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.3px; }
 .day-date { font-size: 28px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.15; }
 .day-sub { font-size: 14px; font-weight: 400; color: var(--muted); }
 .today-hint { font-size: 18px; font-weight: 600; line-height: 1.4; margin: 6px 0 8px; }
-.btn { align-self: flex-start; background: var(--indigo); color: #fff; border-radius: 10px; padding: 12px 18px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.btn { text-decoration: none; align-self: flex-start; background: var(--indigo); color: #fff; border-radius: 10px; padding: 12px 18px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
@@ -147,3 +147,39 @@ body.no-tabs #app { padding-bottom: 0; }
 .ob-dots i.on { background: var(--indigo); width: 22px; border-radius: 4px; }
 .ob-next { align-self: stretch; justify-content: center; border: none; cursor: pointer; font-size: 16px; }
 .ob-skip { background: none; border: none; color: var(--muted); font-size: 15px; min-height: 44px; cursor: pointer; }
+
+/* Цели */
+.goal-list { display: flex; flex-direction: column; gap: 10px; }
+.goal-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--ink); }
+.goal-card .eyebrow { margin: 0; }
+.goal-card b { font-size: 17px; line-height: 1.35; }
+.goal-card small { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.week-dots { display: flex; gap: 6px; margin-top: 4px; }
+.week-dots i { width: 22px; height: 8px; border-radius: 4px; background: var(--line); }
+.week-dots i.ok { background: var(--sage); }
+.week-dots i.miss { background: #E3C9A8; }
+.week-dots i.now { background: var(--indigo); opacity: 0.35; }
+.goal-empty { display: flex; flex-direction: column; gap: 8px; }
+.goal-empty span { color: var(--muted); font-size: 15px; line-height: 1.45; }
+.back { align-self: flex-start; text-decoration: none; font-weight: 600; min-height: 32px; }
+.seg { display: flex; background: var(--soft); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg a { flex: 1; text-align: center; padding: 10px; border-radius: 9px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; }
+.seg a.on { background: #fff; color: var(--indigo); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.goal-text { margin: 0; font-size: 16px; line-height: 1.5; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tiles .tile b { font-size: 24px; }
+.tiles .tile small { color: var(--muted); font-size: 13px; }
+.goal-status { margin: 0; color: var(--muted); font-size: 14px; }
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.step-list li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 15px; line-height: 1.45; }
+.step-list li small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.step-mark { flex: none; width: 22px; height: 22px; margin-top: 2px; border-radius: 11px; border: 2px solid var(--line); }
+.step-list li.ok .step-mark { background: var(--sage); border-color: var(--sage); }
+.step-list li.ok .step-mark::after { content: '✓'; display: block; color: #fff; font-size: 13px; line-height: 18px; text-align: center; }
+.step-list li.miss .step-mark { border-color: #D9B98F; background: #F6EBDD; }
+.step-list li.now { border-color: var(--indigo); background: var(--blue-soft); }
+.step-list li.now .step-mark { border-color: var(--indigo); }
+.past-week { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 8px; }
+.past-week summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+.past-week .step-list { margin-top: 10px; }
+.review { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--gold-soft); font-size: 15px; line-height: 1.45; }

@@ -396,6 +396,132 @@ function bindYear(root, y) {
   });
 }
 
+
+// ---------- Цели ----------
+// Цели ведёт бот. Он кладёт их в ссылку приложения (?g=…): JSON, сжатый deflate-raw, в base64url.
+// Строку храним как есть: в облаке Telegram одно значение до 4096 символов, длиннее держим только в памяти.
+let goalsCache = null;
+async function inflateGoals(b64) {
+  const bin = Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  const stream = new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return JSON.parse(await new Response(stream).text());
+}
+async function loadGoals() {
+  if (goalsCache) return goalsCache;
+  let data = null;
+  try { const saved = await Store.get('goals'); if (saved) data = await inflateGoals(saved); } catch (e) { data = null; }
+  const fresh = new URLSearchParams(location.search).get('g');
+  if (fresh) {
+    try {
+      const d = await inflateGoals(fresh);
+      if (!data || d.t >= data.t) { data = d; if (fresh.length <= 4000) Store.set('goals', fresh); }
+    } catch (e) { /* битая ссылка: остаёмся с сохранённым */ }
+  }
+  goalsCache = data || { t: 0, g: [] };
+  return goalsCache;
+}
+
+const shortDate = (iso) => { const d = parseDate(iso); return `${d.getDate()} ${Content.monthsGen[d.getMonth()]}`; };
+const addDays = (iso, n) => { const d = parseDate(iso); d.setDate(d.getDate() + n); return isoDate(d); };
+const dayOf = (g) => (g.a ? Math.round((parseDate(todayIso()) - parseDate(g.a)) / 86400000) : -1);
+const doneCount = (marks) => Object.values(marks || {}).filter((v) => v === true).length;
+
+function goalStatus(g) {
+  const i = dayOf(g);
+  if (g.st === 'active') return i < 0 ? `Неделя ${g.w} · начнётся ${shortDate(g.a)}` : i < 7 ? `Неделя ${g.w} · день ${i + 1} из 7` : `Неделя ${g.w} завершена`;
+  if (g.st === 'reflect') return 'Неделя позади · бот ждёт ваш итог';
+  if (g.st === 'reviewed') return 'Итог готов · решите в боте, что дальше';
+  if (g.st === 'paused') return 'На паузе';
+  if (g.st === 'done') return '🎉 Цель достигнута';
+  return '';
+}
+
+function weekDots(g) {
+  const i = g.st === 'active' ? dayOf(g) : 7;
+  let out = '';
+  for (let k = 0; k < 7; k++) {
+    const m = (g.m || {})[k];
+    out += `<i class="${m === true ? 'ok' : m === false ? 'miss' : k === i ? 'now' : ''}"></i>`;
+  }
+  return `<span class="week-dots" aria-label="Сделано ${doneCount(g.m)} из 7">${out}</span>`;
+}
+
+const goalCard = (g) => `
+  <a class="goal-card" href="#/goal/${g.i}">
+    <span class="eyebrow">${esc(goalStatus(g))}</span>
+    <b>${esc(g.d)}</b>
+    ${g.dr ? `<small>Мечта: ${esc(g.dr)}</small>` : ''}
+    ${['active', 'reflect', 'reviewed'].includes(g.st) ? weekDots(g) : ''}
+  </a>`;
+
+async function viewGoals() {
+  const data = await loadGoals();
+  const live = data.g.filter((g) => ['active', 'reflect', 'reviewed'].includes(g.st));
+  const paused = data.g.filter((g) => g.st === 'paused');
+  const done = data.g.filter((g) => g.st === 'done');
+  const group = (title, list) => (list.length ? `<section class="goal-list"><span class="eyebrow">${title}</span>${list.map(goalCard).join('')}</section>` : '');
+  const body = data.g.length ? `
+      ${group('Сейчас', live)}${group('Достигнуты', done)}${group('На паузе', paused)}
+      <a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">+ Новая цель в боте</a>
+      <p class="privacy">Шаги отмечаются в боте. Обновлено ${new Date(data.t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</p>` : `
+      <section class="hint goal-empty">
+        <p>Целей пока нет</p>
+        <span>Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и разбить на маленькие шаги, а цель появится здесь.</span>
+      </section>
+      <a class="btn" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель в боте</a>
+      <p class="privacy">Если цель уже есть, откройте приложение кнопкой «Открыть» в чате с ботом, и она появится здесь.</p>`;
+  return `
+    <header class="cover small"><div class="cover-title">Мои цели</div></header>
+    <main class="page">${body}</main>`;
+}
+
+function stepList(steps, marks, start, today) {
+  return `<ol class="step-list">${steps.map((s, k) => {
+    const m = (marks || {})[k];
+    const cls = m === true ? 'ok' : m === false ? 'miss' : k === today ? 'now' : '';
+    const label = m === true ? 'сделано' : m === false ? 'не получилось' : k === today ? 'сегодня' : '';
+    return `<li class="${cls}"><span class="step-mark" aria-hidden="true"></span><div><small>День ${k + 1}${start ? ' · ' + shortDate(addDays(start, k)) : ''}${label ? ' · ' + label : ''}</small>${esc(s)}</div></li>`;
+  }).join('')}</ol>`;
+}
+
+async function viewGoal(id, sub) {
+  const data = await loadGoals();
+  const g = data.g.find((x) => String(x.i) === String(id));
+  if (!g) return `<header class="cover small"><div class="cover-title">Цель</div></header><main class="page"><p class="muted">Цель не найдена.</p><a class="more" href="#/goals">‹ Все цели</a></main>`;
+  const steps = sub === 'steps';
+  const total = doneCount(g.m) + (g.x || []).reduce((n, w) => n + doneCount(w.m), 0);
+  const about = `
+      ${g.dr ? `<section><span class="eyebrow">Мечта</span><p class="goal-text">${esc(g.dr)}</p></section>` : ''}
+      <section><span class="eyebrow">Цель</span><p class="goal-text"><b>${esc(g.d)}</b></p></section>
+      <section><span class="eyebrow">Как поймём, что стало лучше</span><p class="goal-text">${esc(g.s)}</p></section>
+      <section class="tiles">
+        <div class="tile"><b>${g.w}</b><small>${g.w === 1 ? 'неделя' : 'неделя по счёту'}</small></div>
+        <div class="tile"><b>${total}</b><small>шагов сделано за всё время</small></div>
+      </section>
+      <p class="goal-status">${esc(goalStatus(g))}</p>`;
+  const today = g.st === 'active' ? dayOf(g) : -1;
+  const past = (g.x || []).slice().reverse().map((w) => `
+      <details class="past-week">
+        <summary>Неделя ${w.w} · сделано ${doneCount(w.m)} из ${w.p.length}</summary>
+        ${stepList(w.p, w.m, null, -1)}
+        ${w.r ? `<p class="review">${esc(w.r)}</p>` : ''}
+      </details>`).join('');
+  const stepsView = `
+      <section><span class="eyebrow">Неделя ${g.w}${g.a ? ' · с ' + shortDate(g.a) : ''}</span>${stepList(g.p, g.m, g.a, today)}</section>
+      ${past ? `<section><span class="eyebrow">Прошлые недели</span>${past}</section>` : ''}
+      <p class="privacy">Отметить шаг можно в боте, в утреннем или вечернем сообщении.</p>`;
+  return `
+    <header class="cover small"><div class="cover-title">Цель</div></header>
+    <main class="page">
+      <a class="back" href="#/goals">‹ Все цели</a>
+      <nav class="seg" aria-label="Разделы цели">
+        <a href="#/goal/${g.i}" class="${steps ? '' : 'on'}">О цели</a>
+        <a href="#/goal/${g.i}/steps" class="${steps ? 'on' : ''}">Шаги</a>
+      </nav>
+      ${steps ? stepsView : about}
+    </main>`;
+}
+
 // ---------- Навигация ----------
 
 const app = document.getElementById('app');
@@ -403,7 +529,7 @@ const tabs = document.querySelectorAll('.tabbar a');
 
 async function route() {
   const hash = location.hash || '#/today';
-  const [, name, arg] = hash.split('/');
+  const [, name, arg, sub] = hash.split('/');
   if (name === 'welcome') {
     if (binding) binding.abort();
     await runOnboarding();
@@ -411,17 +537,19 @@ async function route() {
     return;
   }
   const dayIso = name === 'day' && arg ? arg : todayIso();
-  if (name === 'calendar') app.innerHTML = await viewCalendar(arg);
+  if (name === 'goals') app.innerHTML = await viewGoals();
+  else if (name === 'goal') app.innerHTML = await viewGoal(arg, sub);
+  else if (name === 'calendar') app.innerHTML = await viewCalendar(arg);
   else if (name === 'year') app.innerHTML = await viewYear();
   else app.innerHTML = await viewDay(dayIso);
   window.scrollTo(0, 0);
-  const tab = name === 'day' ? 'calendar' : (name || 'today');
+  const tab = name === 'day' ? 'calendar' : name === 'goal' ? 'goals' : (name || 'today');
   tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
   if (name === 'year') bindYear(app, new Date().getFullYear());
-  else if (name !== 'calendar') bindDay(app, dayIso);
+  else if (!['calendar', 'goals', 'goal'].includes(name)) bindDay(app, dayIso);
   else if (binding) binding.abort();
   if (tg) {
-    if (name === 'day') tg.BackButton.show(); else tg.BackButton.hide();
+    if (name === 'day' || name === 'goal') tg.BackButton.show(); else tg.BackButton.hide();
   }
 }
 
