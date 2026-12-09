@@ -290,7 +290,7 @@ function viewOnboarding(step) {
       <div class="ob-art">${moonIcon(s.art, 120)}</div>
       <h1>${s.title}</h1>
       <p>${s.text}</p>
-      ${s.coach ? `<a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель в боте ›</a>` : ''}
+      ${s.coach ? `<a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель ›</a>` : ''}
       ${s.field ? `<input id="ob-sankalpa" type="text" placeholder="Я мечтаю…">
         <p class="privacy">🔒 ${PRIVACY}</p>` : ''}
       <div class="ob-dots">${dots}</div>
@@ -449,13 +449,13 @@ async function viewGoals() {
   const group = (title, list) => (list.length ? `<section class="goal-list"><span class="eyebrow">${title}</span>${list.map(goalCard).join('')}</section>` : '');
   const body = data.g.length ? `
       ${group('Сейчас', live)}${group('Достигнуты', done)}${group('На паузе', paused)}
-      <a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">+ Новая цель в боте</a>
+      <a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">+ Новая цель</a>
       <p class="privacy">Шаги отмечаются в боте. Обновлено ${new Date(data.t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</p>` : `
       <section class="hint goal-empty">
         <p>Целей пока нет</p>
         <span>Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и разбить на маленькие шаги, а цель появится здесь.</span>
       </section>
-      <a class="btn" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель в боте</a>
+      <a class="btn" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель</a>
       <p class="privacy">Если цель уже есть, откройте приложение кнопкой «Открыть» в чате с ботом, и она появится здесь.</p>`;
   return `
     <header class="cover small"><div class="cover-title">Мои цели</div></header>
