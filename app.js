@@ -34,7 +34,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const timeStr = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const haptic = () => { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); };
 const todayIso = () => isoDate(new Date());
-const PRIVACY = tg ? 'Записи видишь только ты. Они хранятся в твоём Telegram.' : 'Записи видишь только ты. Они хранятся на этом устройстве.';
+const PRIVACY = tg ? 'Записи видите только вы. Они хранятся в вашем Telegram.' : 'Записи видите только вы. Они хранятся на этом устройстве.';
 
 const parse = (raw, fallback) => { try { return Object.assign(fallback, JSON.parse(raw || '{}')); } catch (e) { return fallback; } };
 
@@ -89,7 +89,7 @@ async function viewDay(iso) {
   const steps = live.reduce((n, g) => n + doneCount(g.m) + (g.x || []).reduce((k, w) => k + doneCount(w.m), 0), 0);
   const todos = isToday ? await loadTasks() : [];
   const todosDone = todos.filter(taskDone).length;
-  const path = days ? `🌿 Ты идёшь к ${live.length > 1 ? 'целям' : 'цели'} ${days}-й день · сделано шагов: ${steps}` : '';
+  const path = days ? `🌿 Вы идёте к ${live.length > 1 ? 'целям' : 'цели'} ${days}-й день · сделано шагов: ${steps}` : '';
   const wd = date.getDay();
 
   const moods = Content.moods.map((label, i) =>
@@ -124,7 +124,7 @@ async function viewDay(iso) {
         ? `Задачи на сегодня · ${todosDone === todos.length ? 'всё сделано 🎉' : `сделано ${todosDone} из ${todos.length}`}`
         : 'Задачи на день: добавить'} <span>›</span></a>` : ''}
       <section>
-        <span class="eyebrow">${isToday ? 'Как ты сегодня?' : 'Как ты была в этот день?'}</span>
+        <span class="eyebrow">${isToday ? 'Как вы сегодня?' : 'Как вы были в этот день?'}</span>
         <div class="moods">${moods}</div>
         <p class="wish" id="wish" ${data.mood === null ? 'hidden' : ''}>${data.mood === null ? '' : esc(wishFor(data.mood, date))}</p>
       </section>
@@ -167,7 +167,7 @@ async function viewCalendar(ym) {
       <div class="weekdays"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
       <div class="calendar">${cells}</div>
       <div class="legend">${Content.moods.map((l, i) => `<span><i class="mood-${i}"></i>${l}</span>`).join('')}</div>
-      <p class="muted small">Клетка окрашивается, когда ты отмечаешь состояние. Нажми на день, чтобы открыть его запись.</p>
+      <p class="muted small">Клетка окрашивается, когда вы отмечаете состояние. Нажмите на день, чтобы открыть его запись.</p>
     </main>`;
 }
 
@@ -229,8 +229,8 @@ async function viewYear() {
   const counts = Content.moods.map((l, i) => `<span><i class="mood-${i}"></i>${l} <b>${Object.values(all).filter((v) => v === i).length}</b></span>`).join('');
   const verdict = yearVerdict(all);
   const verdictBlock = verdict
-    ? `<div class="verdict"><span class="eyebrow">Твой год сейчас</span><b>${verdict.title}</b><p>${verdict.text}</p><p class="muted">💡 ${verdict.tip}</p></div>`
-    : `<p class="muted small">Итог года появится, когда отметишь хотя бы 14 дней. Сейчас отмечено: ${marked}.</p>`;
+    ? `<div class="verdict"><span class="eyebrow">Ваш год сейчас</span><b>${verdict.title}</b><p>${verdict.text}</p><p class="muted">💡 ${verdict.tip}</p></div>`
+    : `<p class="muted small">Итог года появится, когда вы отметите хотя бы 14 дней. Сейчас отмечено: ${marked}.</p>`;
 
   const wheelFilled = Object.keys(year.wheel).length === Content.spheres.length;
   const wheelInputs = Content.spheres.map((name, si) => {
@@ -245,7 +245,7 @@ async function viewYear() {
     : `<section>
         <label class="eyebrow" for="f-letter">Письмо себе в декабрь</label>
         <textarea id="f-letter" data-field="letter" rows="4" placeholder="Привет, я из начала года. Я надеюсь, что ты…">${esc(year.letter)}</textarea>
-        <p class="muted small">1 декабря письмо появится здесь, и ты сможешь его перечитать.</p>
+        <p class="muted small">1 декабря письмо появится здесь, и вы сможете его перечитать.</p>
       </section>`;
 
   return `
@@ -267,7 +267,7 @@ async function viewYear() {
       <section>
         <span class="eyebrow">Колесо баланса · с чего я начинаю</span>
         ${wheelSvg(year.wheel)}
-        <p class="muted small">${wheelFilled ? 'Это твоя точка отсчёта. Оценки можно поправить ниже.' : 'Оцени каждую сферу от 1 до 5, и колесо нарисуется.'}</p>
+        <p class="muted small">${wheelFilled ? 'Это ваша точка отсчёта. Оценки можно поправить ниже.' : 'Оцените каждую сферу от 1 до 5, и колесо нарисуется.'}</p>
         <div class="spheres">${wheelInputs}</div>
       </section>
 
@@ -279,10 +279,10 @@ async function viewYear() {
 
 // Знакомство при первом открытии: четыре экрана, на последнем мечта года.
 const ONBOARDING = [
-  { title: 'Приложение для твоих мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. GoalDone помогает делать эти шаги каждый день, бережно к себе.', art: 'dream' },
-  { title: 'Десять секунд в день', text: 'Отмечай, как ты сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится твоя мозаика года.', art: 'check' },
-  { title: 'От мечты к цели', text: 'Расскажи о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'goal', coach: true },
-  { title: 'Твоя мечта на этот год', text: 'Запиши её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'flag', field: true }
+  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. GoalDone помогает делать эти шаги каждый день, бережно к себе.', art: 'dream' },
+  { title: 'Десять секунд в день', text: 'Отмечайте, как вы сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится ваша мозаика года.', art: 'check' },
+  { title: 'От мечты к цели', text: 'Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'goal', coach: true },
+  { title: 'Ваша мечта на этот год', text: 'Запишите её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'flag', field: true }
 ];
 
 // Цель ставят в боте: помощник присылает шаг каждый день.
@@ -422,8 +422,8 @@ const doneCount = (marks) => Object.values(marks || {}).filter((v) => v === true
 function goalStatus(g) {
   const i = dayOf(g);
   if (g.st === 'active') return i < 0 ? `Неделя ${g.w} · начнётся ${shortDate(g.a)}` : i < 7 ? `Неделя ${g.w} · день ${i + 1} из 7` : `Неделя ${g.w} завершена`;
-  if (g.st === 'reflect') return 'Неделя позади · бот ждёт твой итог';
-  if (g.st === 'reviewed') return 'Итог готов · реши в боте, что дальше';
+  if (g.st === 'reflect') return 'Неделя позади · бот ждёт ваш итог';
+  if (g.st === 'reviewed') return 'Итог готов · решите в боте, что дальше';
   if (g.st === 'paused') return 'На паузе';
   if (g.st === 'done') return '🎉 Цель достигнута';
   return '';
@@ -459,10 +459,10 @@ async function viewGoals() {
       <p class="privacy">Шаги отмечаются в боте. Обновлено ${new Date(data.t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.</p>` : `
       <section class="hint goal-empty">
         <p>Целей пока нет</p>
-        <span>Расскажи о мечте личному помощнику в боте. Он поможет превратить её в цель и разбить на маленькие шаги, а цель появится здесь.</span>
+        <span>Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и разбить на маленькие шаги, а цель появится здесь.</span>
       </section>
       <a class="btn" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель</a>
-      <p class="privacy">Если цель уже есть, открой приложение кнопкой «Открыть» в чате с ботом, и она появится здесь.</p>`;
+      <p class="privacy">Если цель уже есть, откройте приложение кнопкой «Открыть» в чате с ботом, и она появится здесь.</p>`;
   return `
     <header class="cover small"><div class="cover-title">Мои цели</div></header>
     <main class="page">${body}</main>`;
@@ -555,7 +555,7 @@ async function viewTasks() {
           ${open.length ? `<ul class="step-list task-list">${open.map(taskRow).join('')}</ul>` : ''}
         </section>
         ${done.length ? `<section><span class="eyebrow">Сделано сегодня · ${done.length}</span><ul class="step-list task-list">${done.map(taskRow).join('')}</ul></section>` : ''}`
-      : `<div class="hint goal-empty"><b>Задач пока нет</b><span>Сюда удобно записывать обычные дела на день: проверить почту, сделать зарядку, позвонить маме. Отметь «Каждый день», и задача будет появляться снова каждое утро.</span></div>`}
+      : `<div class="hint goal-empty"><b>Задач пока нет</b><span>Сюда удобно записывать обычные дела на день: проверить почту, сделать зарядку, позвонить маме. Отметьте «Каждый день», и задача будет появляться снова каждое утро.</span></div>`}
       <p class="privacy">Шаги к мечте живут во вкладке «Цели», а здесь простые дела на день.</p>
     </main>`;
 }
@@ -571,7 +571,7 @@ function bindTasks(root) {
     const input = root.querySelector('#task-input'), text = input.value.trim().slice(0, TASK_LEN);
     if (!text) { input.focus(); return; }
     const list = await loadTasks();
-    if (list.length >= TASKS_MAX) { input.value = ''; input.placeholder = `Можно до ${TASKS_MAX} задач, удали лишние`; return; }
+    if (list.length >= TASKS_MAX) { input.value = ''; input.placeholder = `Можно до ${TASKS_MAX} задач, удалите лишние`; return; }
     list.push({ i: Date.now().toString(36), t: text, r: root.querySelector('#task-daily').checked ? 1 : 0, x: '' });
     await saveTasks(list);
     await rerender();
