@@ -267,7 +267,6 @@ async function viewYear() {
       </section>
 
       ${isDecember ? '' : letterBlock}
-      <a class="channel" href="${Content.channelUrl}" data-external target="_blank" rel="noopener">Больше о Луне и ритуалах в нашем канале <span>›</span></a>
       <a class="more" href="#/welcome">Как пользоваться GoalDone</a>
       <p class="privacy" id="saved">🔒 ${PRIVACY}</p>
     </main>`;
