@@ -105,7 +105,7 @@ async function viewDay(iso) {
 
   return `
     <header class="cover">
-      <div class="cover-title">${isToday ? 'БлагоЛуна' : Content.weekdays[wd]}</div>
+      <div class="cover-title">${isToday ? 'GoalDone' : Content.weekdays[wd]}</div>
     </header>
     <main class="page" data-day="${iso}">
       <section class="today-card">
@@ -266,14 +266,14 @@ async function viewYear() {
 
       ${isDecember ? '' : letterBlock}
       <a class="channel" href="${Content.channelUrl}" data-external target="_blank" rel="noopener">Больше о Луне и ритуалах в нашем канале <span>›</span></a>
-      <a class="more" href="#/welcome">Как пользоваться БлагоЛуной</a>
+      <a class="more" href="#/welcome">Как пользоваться GoalDone</a>
       <p class="privacy" id="saved">🔒 ${PRIVACY}</p>
     </main>`;
 }
 
 // Знакомство при первом открытии: четыре экрана, на последнем мечта года.
 const ONBOARDING = [
-  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. БлагоЛуна помогает делать эти шаги каждый день, бережно к себе.', art: 'full' },
+  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. GoalDone помогает делать эти шаги каждый день, бережно к себе.', art: 'full' },
   { title: 'Десять секунд в день', text: 'Отмечайте, как вы сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится ваша мозаика года.', art: 'waxing' },
   { title: 'От мечты к цели', text: 'Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'waning', coach: true },
   { title: 'Ваша мечта на этот год', text: 'Запишите её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'new', field: true }
