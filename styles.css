@@ -183,3 +183,16 @@ body.no-tabs #app { padding-bottom: 0; }
 .past-week summary { cursor: pointer; font-weight: 600; min-height: 28px; }
 .past-week .step-list { margin-top: 10px; }
 .review { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--gold-soft); font-size: 15px; line-height: 1.45; }
+
+/* Задачи */
+.task-form { display: flex; flex-direction: column; gap: 10px; }
+.task-form-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.task-daily { display: flex; align-items: center; gap: 8px; font-size: 15px; min-height: 44px; cursor: pointer; }
+.task-daily input { width: 20px; height: 20px; accent-color: var(--indigo); }
+.task-list li { align-items: center; padding: 6px 6px 6px 4px; }
+.task-check, .task-del { flex: none; min-width: 44px; min-height: 44px; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.task-check .step-mark { margin-top: 0; }
+.task-text { flex: 1; }
+.task-text small { display: block; color: var(--muted); font-size: 12px; margin: 2px 0 0; }
+.task-list li.ok .task-text { color: var(--muted); text-decoration: line-through; }
+.task-del { color: var(--muted); font-size: 22px; }
