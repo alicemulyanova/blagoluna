@@ -63,16 +63,18 @@ async function monthMoods(y, m) {
 // Пожелание зависит от состояния и сдвигается каждый день, так подряд оно не повторяется.
 const wishFor = (mood, date) => {
   const list = Content.wishes[mood];
-  return list[Moon.dayIndex(date) % list.length];
+  return list[Math.floor(Date.parse(isoDate(date)) / 864e5) % list.length];
 };
 
-const moonIcon = (phase, size) => {
-  const s = size || 40;
-  if (phase === 'new') return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#1C2442" stroke="#E8C872" stroke-width="2"/></svg>`;
-  if (phase === 'full') return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#E8C872"/><circle cx="17" cy="18" r="3" fill="#D8B45A"/><circle cx="29" cy="30" r="4.5" fill="#D8B45A"/></svg>`;
-  const d = phase === 'waxing' ? 'M24 3 A21 21 0 0 1 24 45 A12 21 0 0 0 24 3 Z' : 'M24 3 A21 21 0 0 0 24 45 A12 21 0 0 1 24 3 Z';
-  return `<svg width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#E8C872" stroke-width="2"/><path d="${d}" fill="#E8C872"/></svg>`;
+// Картинки знакомства: мечта, отметка дня, цель, флажок на вершине.
+const G = '#E8C872', N = '#2E3A66';
+const ART = {
+  dream: `<path d="M60 14l12.4 28.6 31 2.8-23.5 20.4 7 30.4L60 80.3 33.1 96.2l7-30.4-23.5-20.4 31-2.8z" fill="${G}"/><circle cx="100" cy="20" r="4" fill="${G}"/><circle cx="18" cy="96" r="3" fill="${G}"/>`,
+  check: `<circle cx="60" cy="60" r="44" fill="none" stroke="${G}" stroke-width="7"/><path d="M38 61l15 15 30-32" fill="none" stroke="${N}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  goal: `<circle cx="56" cy="64" r="42" fill="none" stroke="${G}" stroke-width="7"/><circle cx="56" cy="64" r="26" fill="none" stroke="${G}" stroke-width="7"/><circle cx="56" cy="64" r="9" fill="${N}"/><path d="M58 62L98 22M86 20h14v14" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  flag: `<path d="M10 106l30-42 16 20 20-34 34 56z" fill="${G}"/><path d="M76 50V14" stroke="${N}" stroke-width="6" stroke-linecap="round"/><path d="M76 14l26 9-26 9z" fill="${N}"/>`
 };
+const artIcon = (kind, size) => `<svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true">${ART[kind]}</svg>`;
 
 // ---------- Экраны ----------
 
@@ -273,10 +275,10 @@ async function viewYear() {
 
 // Знакомство при первом открытии: четыре экрана, на последнем мечта года.
 const ONBOARDING = [
-  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. GoalDone помогает делать эти шаги каждый день, бережно к себе.', art: 'full' },
-  { title: 'Десять секунд в день', text: 'Отмечайте, как вы сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится ваша мозаика года.', art: 'waxing' },
-  { title: 'От мечты к цели', text: 'Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'waning', coach: true },
-  { title: 'Ваша мечта на этот год', text: 'Запишите её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'new', field: true }
+  { title: 'Приложение для ваших мечт', text: 'Мечта может стать реальностью, если идти к ней маленькими шагами. GoalDone помогает делать эти шаги каждый день, бережно к себе.', art: 'dream' },
+  { title: 'Десять секунд в день', text: 'Отмечайте, как вы сегодня, одним нажатием. Календарь окрасится в цвет дня, а к концу года сложится ваша мозаика года.', art: 'check' },
+  { title: 'От мечты к цели', text: 'Расскажите о мечте личному помощнику в боте. Он поможет превратить её в цель и каждый день будет присылать один маленький шаг к ней. Первая неделя бесплатно.', art: 'goal', coach: true },
+  { title: 'Ваша мечта на этот год', text: 'Запишите её одной фразой. Она будет напоминать, ради чего все эти маленькие шаги.', art: 'flag', field: true }
 ];
 
 // Цель ставят в боте: помощник присылает шаг каждый день.
@@ -287,7 +289,7 @@ function viewOnboarding(step) {
   const dots = ONBOARDING.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('');
   return `
     <main class="onboarding">
-      <div class="ob-art">${moonIcon(s.art, 120)}</div>
+      <div class="ob-art">${artIcon(s.art, 120)}</div>
       <h1>${s.title}</h1>
       <p>${s.text}</p>
       ${s.coach ? `<a class="more" href="${BOT_GOAL_URL}" data-external target="_blank" rel="noopener">Поставить цель ›</a>` : ''}
